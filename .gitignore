@@ -1,0 +1,34 @@
+# --- Plateau Jobs (monorepo root) ---
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Root-level env (if you add one later)
+/.env
+/.env.*
+!/.env.example
+
+# Local Docker overrides (keep compose defaults in repo)
+docker-compose.override.yml
+compose.override.yml
+
+# Optional root tooling
+/node_modules
+/coverage
+*.lcov
+
+# Logs & temp
+*.log
+logs/
+tmp/
+temp/
+
+# Editor / IDE (workspace-level; apps also ignore in backend/frontend)
+.idea/
+*.code-workspace.bak
+
+# Archives & local DB dumps (never commit real data)
+*.sql.gz
+*.dump
