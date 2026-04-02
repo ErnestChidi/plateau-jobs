@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useMatch, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Company, Paginated } from '../../api/types'
+import { useAuth } from '../../auth/AuthContext'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Input } from '../../components/ui/Input'
 import { DashboardShell } from '../../components/layout/DashboardShell'
-import { ADMIN_SHELL_NAV } from './adminNav'
+import { adminShellNav } from './adminNav'
 import {
   adminJobSelectClass,
   emptyJobForm,
@@ -21,6 +22,7 @@ import {
 } from './adminJobFormUtils'
 
 export function AdminJobFormPage() {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const isCreate = useMatch({ path: '/jobs/new', end: true }) != null
@@ -184,7 +186,7 @@ export function AdminJobFormPage() {
 
   if (!isCreate && (jobId == null || !Number.isFinite(jobId) || jobId <= 0)) {
     return (
-      <DashboardShell title="Admin" navItems={[...ADMIN_SHELL_NAV]}>
+      <DashboardShell title="Admin" navItems={adminShellNav(user?.roles ?? [])}>
         <p className="text-slate-600 dark:text-slate-400">Invalid job.</p>
         <Link to="/jobs" className="mt-4 inline-block text-blue-600 dark:text-blue-400">
           ← Back to jobs
@@ -195,7 +197,7 @@ export function AdminJobFormPage() {
 
   if (!isCreate && jobLoading) {
     return (
-      <DashboardShell title="Admin" navItems={[...ADMIN_SHELL_NAV]}>
+      <DashboardShell title="Admin" navItems={adminShellNav(user?.roles ?? [])}>
         <p className="text-slate-600 dark:text-slate-400">Loading job…</p>
       </DashboardShell>
     )
@@ -203,7 +205,7 @@ export function AdminJobFormPage() {
 
   if (!isCreate && !jobLoading && !job) {
     return (
-      <DashboardShell title="Admin" navItems={[...ADMIN_SHELL_NAV]}>
+      <DashboardShell title="Admin" navItems={adminShellNav(user?.roles ?? [])}>
         <p className="text-slate-600 dark:text-slate-400">Job not found.</p>
         <Link to="/jobs" className="mt-4 inline-block text-blue-600 dark:text-blue-400">
           ← Back to jobs
@@ -213,7 +215,7 @@ export function AdminJobFormPage() {
   }
 
   return (
-    <DashboardShell title="Admin" navItems={[...ADMIN_SHELL_NAV]}>
+    <DashboardShell title="Admin" navItems={adminShellNav(user?.roles ?? [])}>
       <div className="mb-6">
         <Link to="/jobs" className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800">
           ← Back to job list
@@ -358,14 +360,29 @@ export function AdminJobFormPage() {
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-              Listing expiry (optional — past date hides from public listings)
+              Job expiry date
             </label>
-            <input
-              type="datetime-local"
-              className={adminJobSelectClass}
-              value={form.expires_at}
-              onChange={(e) => setForm((f) => ({ ...f, expires_at: e.target.value }))}
-            />
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Optional. After this moment, the job is hidden from public listings. Leave empty for no expiry.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input
+                type="datetime-local"
+                className={`${adminJobSelectClass} max-w-md flex-1`}
+                value={form.expires_at}
+                onChange={(e) => setForm((f) => ({ ...f, expires_at: e.target.value }))}
+                aria-label="Job expiry date"
+              />
+              {form.expires_at.trim() !== '' && (
+                <button
+                  type="button"
+                  className="text-sm font-medium text-slate-600 underline hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                  onClick={() => setForm((f) => ({ ...f, expires_at: '' }))}
+                >
+                  Clear expiry
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-600 dark:bg-slate-700/30">

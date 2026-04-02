@@ -1,11 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Job, Paginated } from '../../api/types'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { Input } from '../../components/ui/Input'
 import { DashboardShell } from '../../components/layout/DashboardShell'
 
 const nav = [
@@ -15,55 +13,24 @@ const nav = [
 ]
 
 export function EmployerJobsPage() {
-  const qc = useQueryClient()
   const { data, isLoading } = useQuery({
     queryKey: ['employer-jobs'],
     queryFn: async () => (await api.get<Paginated<Job>>('/employer/jobs')).data,
-  })
-
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [open, setOpen] = useState(false)
-
-  const create = useMutation({
-    mutationFn: async () => {
-      await api.post('/employer/jobs', {
-        title,
-        description,
-        status: 'published',
-        employment_type: 'full_time',
-        remote_policy: 'remote',
-      })
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['employer-jobs'] })
-      setTitle('')
-      setDescription('')
-      setOpen(false)
-    },
   })
 
   return (
     <DashboardShell title="Employer" navItems={nav}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Jobs</h1>
-        <Button onClick={() => setOpen((o) => !o)}>{open ? 'Cancel' : 'New job'}</Button>
+        <Link to="/employer/jobs/new">
+          <Button>Post a new job</Button>
+        </Link>
       </div>
-      {open && (
-        <Card className="mt-6 space-y-4 p-6">
-          <Input placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <textarea
-            placeholder="Description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="min-h-[120px] w-full rounded-xl border border-slate-200 px-4 py-2 text-slate-900 transition-colors dark:border-slate-600 dark:bg-slate-800/70 dark:text-slate-100"
-          />
-          <Button onClick={() => create.mutate()} disabled={create.isPending || !title || !description}>
-            Publish job
-          </Button>
-        </Card>
-      )}
-      {isLoading && <p className="mt-6">Loading…</p>}
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        Create listings for your company, then review applicants and AI-matched candidates.
+      </p>
+
+      {isLoading && <p className="mt-6 text-slate-500 dark:text-slate-400">Loading…</p>}
       <div className="mt-6 space-y-3">
         {data?.data?.map((job) => (
           <Card key={job.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -73,7 +40,12 @@ export function EmployerJobsPage() {
                 {job.status} · {job.applications_count ?? 0} applicants
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Link to={`/employer/jobs/${job.id}/edit`}>
+                <Button size="sm" variant="secondary" className="border border-slate-200 dark:border-slate-600">
+                  Edit
+                </Button>
+              </Link>
               <Link to={`/employer/jobs/${job.id}/applicants`}>
                 <Button size="sm" variant="secondary">
                   Applicants
@@ -88,6 +60,14 @@ export function EmployerJobsPage() {
           </Card>
         ))}
       </div>
+      {!isLoading && (data?.data?.length ?? 0) === 0 && (
+        <Card className="mt-8 p-8 text-center">
+          <p className="text-slate-600 dark:text-slate-400">No jobs yet.</p>
+          <Link to="/employer/jobs/new" className="mt-4 inline-block">
+            <Button>Post your first job</Button>
+          </Link>
+        </Card>
+      )}
     </DashboardShell>
   )
 }

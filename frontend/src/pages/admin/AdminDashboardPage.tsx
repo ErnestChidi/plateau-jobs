@@ -10,9 +10,10 @@ import {
   YAxis,
 } from 'recharts'
 import { api } from '../../api/client'
+import { useAuth } from '../../auth/AuthContext'
 import { Card } from '../../components/ui/Card'
 import { DashboardShell } from '../../components/layout/DashboardShell'
-import { ADMIN_SHELL_NAV } from './adminNav'
+import { adminShellNav } from './adminNav'
 
 type Analytics = {
   counts: Record<string, number>
@@ -21,13 +22,14 @@ type Analytics = {
 }
 
 export function AdminDashboardPage() {
+  const { user } = useAuth()
   const { data, isLoading } = useQuery({
     queryKey: ['admin-analytics'],
     queryFn: async () => (await api.get<Analytics>('/admin/analytics')).data,
   })
 
   return (
-    <DashboardShell title="Admin" navItems={[...ADMIN_SHELL_NAV]}>
+    <DashboardShell title="Admin" navItems={adminShellNav(user?.roles ?? [])}>
       <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Platform analytics</h1>
       {isLoading && <p className="mt-6">Loading…</p>}
       {data && (

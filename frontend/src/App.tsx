@@ -19,6 +19,7 @@ import { EmployerCompanyPage } from './pages/employer/EmployerCompanyPage'
 import { EmployerJobsPage } from './pages/employer/EmployerJobsPage'
 import { EmployerApplicantsPage } from './pages/employer/EmployerApplicantsPage'
 import { EmployerMatchesPage } from './pages/employer/EmployerMatchesPage'
+import { EmployerJobFormPage } from './pages/employer/EmployerJobFormPage'
 export default function App() {
   return (
     <div className="min-h-screen transition-[color] duration-300 ease-out">
@@ -108,6 +109,22 @@ export default function App() {
           element={
             <ProtectedRoute roles={['employer']}>
               <EmployerJobsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/employer/jobs/new"
+          element={
+            <ProtectedRoute roles={['employer']}>
+              <EmployerJobFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/employer/jobs/:jobId/edit"
+          element={
+            <ProtectedRoute roles={['employer']}>
+              <EmployerJobFormPage />
             </ProtectedRoute>
           }
         />

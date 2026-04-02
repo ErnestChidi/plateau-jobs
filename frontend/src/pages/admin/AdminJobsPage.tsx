@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Job, Paginated } from '../../api/types'
+import { useAuth } from '../../auth/AuthContext'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { DashboardShell } from '../../components/layout/DashboardShell'
-import { ADMIN_SHELL_NAV } from './adminNav'
+import { adminShellNav } from './adminNav'
 
 type Filter = 'all' | 'draft' | 'published' | 'closed' | 'expired'
 
@@ -24,6 +25,7 @@ const FILTERS: { key: Filter; label: string }[] = [
 ]
 
 export function AdminJobsPage() {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const [filter, setFilter] = useState<Filter>('all')
@@ -48,7 +50,7 @@ export function AdminJobsPage() {
   })
 
   return (
-    <DashboardShell title="Admin" navItems={[...ADMIN_SHELL_NAV]}>
+    <DashboardShell title="Admin" navItems={adminShellNav(user?.roles ?? [])}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Job postings</h1>

@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['candidate', 'employer', 'admin'] as $role) {
+        foreach (['candidate', 'employer', 'admin', 'super_admin'] as $role) {
             Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
         }
 
@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@plateaujobs.test',
             'password' => Hash::make('password'),
         ]);
-        $admin->assignRole('admin');
+        $admin->syncRoles(['super_admin']);
 
         $employer1 = User::create([
             'name' => 'Sarah Chen',

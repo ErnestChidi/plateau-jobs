@@ -14,6 +14,8 @@ From the repo root:
 docker compose up --build
 ```
 
+The first start can take **a few minutes** while Composer installs PHP dependencies into the `backend_vendor` volume. The `frontend` service waits until the API passes its health check (`/up`).
+
 Then open **http://localhost:5173** (main app). The API is at **http://localhost:8000/api/v1**.
 
 **Admin dashboard (subdomain):** open **http://admin.localhost:5173** (modern browsers resolve `*.localhost` to your machine). Sign in as an admin on the main site first, or use the same credentials on the main login—admins are redirected to the admin host with a one-time token in the URL hash. Old links to `/admin` on the main site redirect to the admin subdomain.
@@ -27,6 +29,13 @@ docker compose exec backend php artisan db:seed --force
 PostgreSQL is exposed on **localhost:5433** (user/password/database: `plateau`) so it does not clash with a local Postgres on 5432. Composer and npm dependencies live in named volumes so bind mounts stay fast. The backend container runs `composer install` on first start (empty `vendor` volume), so the first boot needs outbound internet to Packagist.
 
 Stop: `docker compose down`. Remove DB volume: `docker compose down -v`.
+
+### Docker troubleshooting
+
+- **Frontend never starts** — it waits for the API healthcheck. Watch `docker compose logs -f backend` until you see `Server running on`. First boot is slow while Composer fills the `backend_vendor` volume.
+- **Backend exits after “composer install”** — often a network blip; run `docker compose up backend` again. To reset dependencies: `docker compose down` then `docker volume rm plateau-jobs_backend_vendor` (adjust volume name from `docker volume ls` if different).
+- **Database errors** — `docker compose down -v` resets Postgres data (you will need to migrate/seed again).
+- **`entrypoint.sh` errors on Windows** — ensure the file uses LF line endings (see `docs/GIT.md` / `.gitattributes`).
 
 ## Quick start (without Docker)
 

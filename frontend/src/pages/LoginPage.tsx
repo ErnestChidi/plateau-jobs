@@ -60,7 +60,9 @@ export function LoginPage() {
                 return
               }
 
-              if (r === 'admin' && token) {
+              const staffRoles = user.roles
+              const isStaff = staffRoles.includes('admin') || staffRoles.includes('super_admin')
+              if (isStaff && token) {
                 handoffToAdmin(token, adminAppOrigin())
                 return
               }

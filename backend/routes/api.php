@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AdminActivityController;
 use App\Http\Controllers\Api\V1\Admin\AdminAnalyticsController;
 use App\Http\Controllers\Api\V1\Admin\AdminApplicationController;
 use App\Http\Controllers\Api\V1\Admin\AdminCompanyController;
 use App\Http\Controllers\Api\V1\Admin\AdminInterviewPrepController;
 use App\Http\Controllers\Api\V1\Admin\AdminJobController;
+use App\Http\Controllers\Api\V1\Admin\AdminPlatformSettingController;
 use App\Http\Controllers\Api\V1\Admin\AdminSkillController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\Api\V1\Candidate\ResumeController;
 use App\Http\Controllers\Api\V1\Candidate\SavedJobController;
 use App\Http\Controllers\Api\V1\Employer\ApplicationManageController;
 use App\Http\Controllers\Api\V1\Employer\CompanyController as EmployerCompanyController;
+use App\Http\Controllers\Api\V1\Employer\EmployerSkillController;
 use App\Http\Controllers\Api\V1\Employer\JobManageController;
 use App\Http\Controllers\Api\V1\Employer\MatchedCandidateController;
 use App\Http\Controllers\Api\V1\PublicJobController;
@@ -70,8 +73,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/company', [EmployerCompanyController::class, 'show']);
         Route::post('/company', [EmployerCompanyController::class, 'store']);
         Route::patch('/company', [EmployerCompanyController::class, 'update']);
+        Route::post('/skills', [EmployerSkillController::class, 'store']);
         Route::get('/jobs', [JobManageController::class, 'index']);
         Route::post('/jobs', [JobManageController::class, 'store']);
+        Route::get('/jobs/{job}', [JobManageController::class, 'show'])->whereNumber('job');
         Route::patch('/jobs/{job}', [JobManageController::class, 'update']);
         Route::delete('/jobs/{job}', [JobManageController::class, 'destroy']);
         Route::get('/jobs/{job}/applications', [ApplicationManageController::class, 'index']);
@@ -81,10 +86,16 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/applications/{application}/offers', [ApplicationManageController::class, 'sendOffer']);
     });
 
-    Route::middleware(['role:admin'])->prefix('admin')->group(function () {
+    Route::middleware(['role:super_admin|admin'])->prefix('admin')->group(function () {
         Route::get('/analytics', AdminAnalyticsController::class);
         Route::get('/users', [AdminUserController::class, 'index']);
+        Route::post('/users', [AdminUserController::class, 'store']);
+        Route::patch('/users/{user}', [AdminUserController::class, 'update']);
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
         Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole']);
+        Route::get('/activity-logs', AdminActivityController::class);
+        Route::get('/platform-settings', [AdminPlatformSettingController::class, 'show']);
+        Route::patch('/platform-settings', [AdminPlatformSettingController::class, 'update']);
         Route::get('/companies', [AdminCompanyController::class, 'index']);
         Route::patch('/companies/{company}/status', [AdminCompanyController::class, 'updateStatus']);
         Route::post('/skills', [AdminSkillController::class, 'store']);

@@ -25,9 +25,14 @@ export function EmployerHomePage() {
         <Card className="p-5">
           <p className="text-sm text-slate-500 dark:text-slate-400">Active job posts</p>
           <p className="mt-2 text-3xl font-bold text-slate-900 dark:text-slate-100">{jobs?.meta?.total ?? jobs?.data?.length ?? 0}</p>
-          <Link to="/employer/jobs" className="mt-3 inline-block text-sm font-medium text-blue-600 dark:text-blue-400">
-            Manage jobs →
-          </Link>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <Link to="/employer/jobs/new" className="text-sm font-medium text-blue-600 dark:text-blue-400">
+              Post a new job →
+            </Link>
+            <Link to="/employer/jobs" className="text-sm font-medium text-slate-600 dark:text-slate-400">
+              Manage jobs →
+            </Link>
+          </div>
         </Card>
         <Card className="p-5">
           <p className="text-sm text-slate-500 dark:text-slate-400">Company profile</p>

@@ -30,6 +30,13 @@ class JobManageController extends Controller
         return JobPostingResource::collection($jobs);
     }
 
+    public function show(Request $request, JobPosting $job)
+    {
+        $this->authorize('view', $job);
+
+        return new JobPostingResource($job->load(['company', 'category', 'skills']));
+    }
+
     public function store(Request $request)
     {
         $company = $request->user()->company;
@@ -94,6 +101,7 @@ class JobManageController extends Controller
             'remote_policy' => ['nullable', Rule::in(['remote', 'onsite', 'hybrid', 'flexible'])],
             'min_years_experience' => ['nullable', 'integer', 'min:0', 'max:60'],
             'status' => ['nullable', Rule::in(['draft', 'published', 'closed'])],
+            'expires_at' => ['nullable', 'date'],
             'skill_ids' => ['nullable', 'array'],
             'skill_ids.*' => ['integer', 'exists:skills,id'],
             'required_skill_ids' => ['nullable', 'array'],

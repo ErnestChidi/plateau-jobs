@@ -102,6 +102,18 @@ export type Paginated<T> = {
   }
 }
 
+export type ActivityLog = {
+  id: number
+  action: string
+  description: string | null
+  properties: Record<string, unknown> | null
+  ip_address: string | null
+  user_agent: string | null
+  created_at: string | null
+  actor?: { id: number; name: string; email: string }
+  subject_user?: { id: number; name: string; email: string }
+}
+
 export type Stats = {
   open_jobs: number
   companies: number

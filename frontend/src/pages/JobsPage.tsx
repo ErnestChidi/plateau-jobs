@@ -1,17 +1,47 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Job, Paginated } from '../api/types'
+import { useAuth } from '../auth/AuthContext'
+import { cn } from '../lib/cn'
 import { Card } from '../components/ui/Card'
 import { Badge } from '../components/ui/Badge'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
 
+const jobCardBtnBase =
+  'inline-flex items-center justify-center rounded-xl text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 px-4 py-2.5'
+const jobCardBtnSecondary =
+  'border border-slate-200 bg-white text-slate-800 hover:border-blue-200 hover:bg-blue-50/80 dark:border-slate-600 dark:bg-slate-700/90 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-600/90'
+const jobCardBtnPrimary =
+  'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
+
 export function JobsPage() {
   const [sp, setSp] = useSearchParams()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const { user } = useAuth()
   const q = sp.get('q') || ''
   const page = Number(sp.get('page') || '1')
+
+  const isCandidate = user?.roles.includes('candidate') ?? false
+
+  const applyMut = useMutation({
+    mutationFn: async (jobId: number) => {
+      await api.post(`/candidate/jobs/${jobId}/apply`, {})
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['candidate-applications'] })
+      qc.invalidateQueries({ queryKey: ['jobs'] })
+      navigate('/candidate/applications')
+    },
+    onError: (e: unknown) => {
+      const msg =
+        (e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Could not apply.'
+      window.alert(msg)
+    },
+  })
 
   const { data, isLoading } = useQuery({
     queryKey: ['jobs', q, page],
@@ -49,8 +79,8 @@ export function JobsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
           >
-            <Link to={`/jobs/${job.slug}`}>
-              <Card className="h-full p-5 transition hover:ring-2 hover:ring-blue-200 dark:hover:ring-blue-500/35">
+            <Card className="flex h-full flex-col p-5 transition hover:ring-2 hover:ring-blue-200 dark:hover:ring-blue-500/35">
+              <Link to={`/jobs/${job.slug}`} className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-xs font-medium text-blue-600 dark:text-blue-400">{job.company?.name}</p>
@@ -63,8 +93,30 @@ export function JobsPage() {
                   <Badge>{job.remote_policy}</Badge>
                   <Badge className="bg-slate-100 text-slate-700 dark:text-slate-300">{job.employment_type}</Badge>
                 </div>
-              </Card>
-            </Link>
+              </Link>
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-700/80">
+                <Link to={`/jobs/${job.slug}`} className={cn(jobCardBtnBase, jobCardBtnSecondary)}>
+                  View details
+                </Link>
+                {isCandidate ? (
+                  <Button
+                    variant="primary"
+                    disabled={applyMut.isPending && applyMut.variables === job.id}
+                    onClick={() => applyMut.mutate(job.id)}
+                  >
+                    {applyMut.isPending && applyMut.variables === job.id ? 'Applying…' : 'Apply'}
+                  </Button>
+                ) : !user ? (
+                  <Link
+                    to="/login"
+                    state={{ from: `/jobs/${job.slug}` }}
+                    className={cn(jobCardBtnBase, jobCardBtnPrimary)}
+                  >
+                    Apply
+                  </Link>
+                ) : null}
+              </div>
+            </Card>
           </motion.div>
         ))}
       </div>

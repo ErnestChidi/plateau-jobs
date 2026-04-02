@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\ActivityLog;
 use App\Models\CandidateProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -58,6 +59,15 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('api')->plainTextToken;
+
+        ActivityLog::record(
+            $user,
+            'login',
+            'Signed in',
+            $user,
+            null,
+            $request
+        );
 
         return response()->json([
             'user' => new UserResource($user->load('roles')),

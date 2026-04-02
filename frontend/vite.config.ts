@@ -9,5 +9,9 @@ export default defineConfig({
     host: true,
     strictPort: true,
     allowedHosts: ['localhost', '127.0.0.1', 'admin.localhost'],
+    watch: {
+      // Bind-mounted source on Docker Desktop / WSL (see CHOKIDAR_USEPOLLING in docker-compose)
+      usePolling: process.env.CHOKIDAR_USEPOLLING === 'true',
+    },
   },
 })
